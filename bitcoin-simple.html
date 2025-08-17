@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bitcoin Price Test</title>
+    <style>
+        body { background: #1a1a1a; color: white; font-family: Arial; padding: 20px; }
+        .price { font-size: 2em; color: #00ff88; margin: 20px 0; }
+        .error { color: #ff4444; }
+        button { background: #0066cc; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Bitcoin Analysis Platform</h1>
+    <p>Testing connection to backend...</p>
+    
+    <button onclick="testHealth()">Test Backend Health</button>
+    <button onclick="getPrice()">Get Bitcoin Price</button>
+    <button onclick="askAI()">Test AI Analysis</button>
+    
+    <div id="result">Click a button to test the backend...</div>
+    
+    <script>
+        const API_BASE = 'https://xsmis.com';
+        
+        async function testHealth() {
+            document.getElementById('result').innerHTML = 'Testing health...';
+            try {
+                const response = await fetch(API_BASE + '/api/health');
+                const data = await response.json();
+                document.getElementById('result').innerHTML = `
+                    <h2>✅ Backend Health OK</h2>
+                    <p>Status: ${data.status}</p>
+                    <p>Bitcoin Price: $${data.marketData.currentPrice.toLocaleString()}</p>
+                    <p>Last Updated: ${new Date(data.marketData.lastUpdated).toLocaleString()}</p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<h2 class="error">❌ Health Check Failed</h2><p>${error.message}</p>`;
+            }
+        }
+        
+        async function getPrice() {
+            document.getElementById('result').innerHTML = 'Getting Bitcoin price...';
+            try {
+                const response = await fetch(API_BASE + '/api/market/current');
+                const data = await response.json();
+                const bitcoin = data.data;
+                document.getElementById('result').innerHTML = `
+                    <h2>💰 Current Bitcoin Price</h2>
+                    <div class="price">$${bitcoin.price.toLocaleString()}</div>
+                    <p>24h Change: <span style="color: ${bitcoin.change24h >= 0 ? '#00ff88' : '#ff4444'}">${bitcoin.change24h >= 0 ? '+' : ''}${bitcoin.change24h.toFixed(2)}%</span></p>
+                    <p>Market Cap: $${(bitcoin.marketCap / 1e12).toFixed(2)}T</p>
+                    <p>Updated: ${new Date(bitcoin.timestamp).toLocaleString()}</p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<h2 class="error">❌ Price Fetch Failed</h2><p>${error.message}</p>`;
+            }
+        }
+        
+        async function askAI() {
+            document.getElementById('result').innerHTML = 'Getting AI analysis...';
+            try {
+                const response = await fetch(API_BASE + '/api/analysis/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: 'What do you think about the current Bitcoin price?',
+                        sessionId: 'test-' + Date.now()
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('result').innerHTML = `
+                    <h2>🤖 AI Analysis</h2>
+                    <div style="background: #333; padding: 15px; border-radius: 5px; margin: 10px 0;">
+                        ${data.data.response.substring(0, 500)}...
+                    </div>
+                    <p><small>Based on Bitcoin price: $${data.data.marketContext.price.toLocaleString()}</small></p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<h2 class="error">❌ AI Analysis Failed</h2><p>${error.message}</p>`;
+            }
+        }
+        
+        // Auto-test on load
+        testHealth();
+    </script>
+</body>
+</html>

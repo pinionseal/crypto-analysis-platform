@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMIS - Systematic Market Intelligence System</title>
+    <meta name="description" content="SMIS - Professional Bitcoin market intelligence powered by AI">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #232937 100%);
+            color: #e1e8ed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header with SMIS branding */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .logo {
+            font-size: 3.5em;
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff, #0066ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(0,153,255,0.3);
+        }
+        
+        .tagline {
+            color: #8899a6;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: rgba(0,255,136,0.1);
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 25px;
+            color: #00ff88;
+        }
+        
+        .pulse {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+        
+        /* Price Display */
+        .price-section {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .price-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: sweep 3s infinite;
+        }
+        
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .price-label {
+            color: #8899a6;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .price {
+            font-size: 4.5em;
+            font-weight: 300;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0,255,136,0.3);
+        }
+        
+        .change {
+            font-size: 1.5em;
+            padding: 12px 24px;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 600;
+        }
+        
+        .change.positive {
+            background: rgba(0,255,136,0.15);
+            color: #00ff88;
+        }
+        
+        .change.negative {
+            background: rgba(255,61,113,0.15);
+            color: #ff3d71;
+        }
+        
+        /* Stats Grid */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(0,153,255,0.3);
+        }
+        
+        .stat-label {
+            color: #657786;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: 600;
+            color: #e1e8ed;
+        }
+        
+        /* AI Section */
+        .ai-section {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 35px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .ai-badge {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .ai-title {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+        
+        .ai-input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .ai-input {
+            flex: 1;
+            padding: 18px 24px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            color: #e1e8ed;
+            font-size: 1.05em;
+            transition: all 0.3s;
+        }
+        
+        .ai-input:focus {
+            outline: none;
+            border-color: #0099ff;
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .ai-button {
+            padding: 18px 36px;
+            background: linear-gradient(135deg, #0099ff, #0066ff);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .ai-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,153,255,0.3);
+        }
+        
+        .ai-response {
+            background: rgba(0,0,0,0.3);
+            padding: 25px;
+            border-radius: 15px;
+            line-height: 1.8;
+            min-height: 120px;
+            color: #cbd5e1;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: #657786;
+        }
+        
+        .footer-brand {
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #0099ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">SMIS</div>
+            <div class="tagline">Systematic Market Intelligence System</div>
+            <div class="status">
+                <span class="pulse"></span>
+                <span id="status">System Online</span>
+            </div>
+        </div>
+        
+        <div class="price-section">
+            <div class="price-label">Bitcoin Price</div>
+            <div id="price" class="price">Loading...</div>
+            <div id="change" class="change">--</div>
+            <div style="margin-top: 20px; color: #657786;">
+                <span id="update">Initializing data feed...</span>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">24H High</div>
+                <div id="high" class="stat-value">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">24H Low</div>
+                <div id="low" class="stat-value">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Market Cap</div>
+                <div id="mcap" class="stat-value">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">24H Volume</div>
+                <div id="vol" class="stat-value">--</div>
+            </div>
+        </div>
+        
+        <div class="ai-section">
+            <div class="ai-header">
+                <span class="ai-badge">AI Powered</span>
+                <h2 class="ai-title">Market Intelligence Analysis</h2>
+            </div>
+            <div class="ai-input-group">
+                <input 
+                    type="text" 
+                    id="question" 
+                    class="ai-input" 
+                    placeholder="Ask SMIS about market conditions, trends, or predictions..."
+                    onkeypress="if(event.key==='Enter') askAI()"
+                >
+                <button onclick="askAI()" class="ai-button" id="btn">
+                    Analyze
+                </button>
+            </div>
+            <div id="response" class="ai-response">
+                Welcome to SMIS. I provide professional market intelligence with real-time data analysis and AI-powered insights.
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><span class="footer-brand">SMIS</span> • Systematic Market Intelligence System</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Real-time data from multiple exchanges • AI-powered analysis • No rate limits</p>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                if (data.marketData) {
+                    const m = data.marketData;
+                    
+                    document.getElementById('status').textContent = 'System Online • Live Data';
+                    document.getElementById('price').textContent = '$' + (m.currentPrice || 0).toLocaleString();
+                    
+                    const changeEl = document.getElementById('change');
+                    const change = m.priceChange24h || 0;
+                    changeEl.className = 'change ' + (change >= 0 ? 'positive' : 'negative');
+                    changeEl.textContent = (change >= 0 ? '▲ ' : '▼ ') + Math.abs(change).toFixed(2) + '%';
+                    
+                    document.getElementById('high').textContent = '$' + (m.high24h || 0).toLocaleString();
+                    document.getElementById('low').textContent = '$' + (m.low24h || 0).toLocaleString();
+                    document.getElementById('mcap').textContent = '$' + ((m.marketCap || 0) / 1e9).toFixed(2) + 'B';
+                    document.getElementById('vol').textContent = '$' + ((m.volume24h || 0) / 1e9).toFixed(2) + 'B';
+                    
+                    document.getElementById('update').textContent = 'Last update: ' + new Date().toLocaleTimeString();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('status').textContent = 'System Offline';
+            }
+        }
+        
+        async function askAI() {
+            const input = document.getElementById('question');
+            const question = input.value.trim();
+            if (!question) return;
+            
+            const btn = document.getElementById('btn');
+            const resp = document.getElementById('response');
+            
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            resp.textContent = 'SMIS is analyzing market data...';
+            
+            try {
+                const response = await fetch('/api/ai/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+                
+                const data = await response.json();
+                resp.textContent = data.analysis || 'Analysis complete.';
+                input.value = '';
+            } catch (error) {
+                resp.textContent = 'Error: Unable to complete analysis.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Analyze';
+            }
+        }
+        
+        fetchData();
+        setInterval(fetchData, 30000);
+    </script>
+</body>
+</html>
